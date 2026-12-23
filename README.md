@@ -36,7 +36,7 @@ The browser holds a WebSocket to the Gemini Live API. The microphone goes up as 
 
 **Keeping the key private.** The key stays in `.env`. The local server trades it for a token that opens one session and expires after two hours, and only the token reaches the page. The server answers only to `localhost` and never serves hidden files.
 
-**A tutor that went quiet.** In the first three lessons I recorded, the tutor drew on the board and said nothing in 6 of 15 turns. Board calls are answered silently so they don't cut the voice, and the model was treating that as the end of its turn. I changed the prompt and added a check that notices a silent turn and asks for the explanation out loud. The next three complete lessons had no silent turns. That is a small sample, so the check stays in the app.
+**A tutor that went quiet.** In the first three recorded lessons, the tutor drew on the board and said nothing in 6 of 15 turns. Board calls are answered silently so they don't cut the voice, and the model was treating that as the end of its turn. The prompt now asks for speech in every turn, and a check notices a silent turn and asks for the explanation out loud. The next three complete lessons had no silent turns. That is a small sample, so the check stays in the app.
 
 **Reading mixed text.** "LEFT JOIN مع شرط إن order_id يكون NULL" is an Arabic sentence that starts in English. Browsers pick the direction from the first letter and get it wrong, so the board counts letters instead.
 
