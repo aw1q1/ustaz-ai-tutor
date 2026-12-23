@@ -17,7 +17,7 @@ export const BOARD_TOOLS = [
   {
     name: 'write_text',
     description:
-      'Write short notes / key points on the whiteboard. Supports Markdown (bullets, **bold**, `code`, $math$). Keep it short: key points, not paragraphs.',
+      'Write short notes / key points on the board. Supports Markdown (bullets, **bold**, `code`, $math$). Keep it short: key points, not paragraphs.',
     behavior: NB,
     parameters: {
       type: 'OBJECT',
@@ -101,7 +101,7 @@ export const BOARD_TOOLS = [
   {
     name: 'draw_sketch',
     description:
-      'Free drawing as a complete inline SVG (shapes, arrows, labels) when Mermaid cannot express it, e.g. memory boxes, geometry, arrays, stacks, pointers. Use a viewBox, stroke colors, font-size >= 14.',
+      'Free drawing as a complete inline SVG (shapes, arrows, labels) when Mermaid cannot express it, e.g. memory boxes, geometry, arrays, stacks, pointers, overlapping sets. The board is DARK GREEN and you draw with chalk: use only light strokes (#F4F1E6 white, #F7D560 yellow, #FF9B85 coral, #9BD6F5 blue, #A9E5B4 green), fill="none" or a very low fill-opacity, light text, and never a background rectangle. Use a viewBox about 700 wide, stroke-width 3, font-size >= 18, and keep labels from overlapping.',
     behavior: NB,
     parameters: {
       type: 'OBJECT',
@@ -166,8 +166,13 @@ export const SEARCH_TOOL = {
   },
 };
 
-export function toolDeclarations() {
-  return [{ functionDeclarations: [...BOARD_TOOLS, SEARCH_TOOL] }];
+/**
+ * With a thinking level set, gemini-live-1 accepts only NON_BLOCKING functions
+ * and rejects response scheduling, so the search tool cannot pause the voice.
+ */
+export function toolDeclarations({ thinking = '' } = {}) {
+  const search = thinking ? { ...SEARCH_TOOL, behavior: NB } : SEARCH_TOOL;
+  return [{ functionDeclarations: [...BOARD_TOOLS, search] }];
 }
 
 /**
@@ -238,20 +243,20 @@ function ok(r) {
 export function toolLabel(fc) {
   const a = fc.args || {};
   const map = {
-    board_title: `✏️ عنوان: ${a.text || ''}`,
-    write_text: '✏️ بيكتب ملاحظة',
-    add_term: `📘 مصطلح: ${a.term_en || ''}`,
-    show_steps: '🔢 خطوات',
-    show_table: '📊 جدول',
-    draw_diagram: '🧭 رسم diagram',
-    show_code: '💻 كود',
-    show_equation: '➗ معادلة',
-    draw_sketch: '🖍️ رسم',
-    show_source_page: `📄 ${a.file_name || ''} ص ${a.page || ''}`,
-    highlight: `🖍️ تظليل ${a.item_id || ''}`,
-    quiz_question: '❓ سؤال',
-    clear_board: '🧽 مسح السبورة',
-    search_material: `🔎 بيدوّر: ${a.query || ''}`,
+    board_title: `بيكتب العنوان: ${a.text || ''}`,
+    write_text: 'بيكتب ملاحظة',
+    add_term: `مصطلح جديد: ${a.term_en || ''}`,
+    show_steps: 'بيكتب الخطوات',
+    show_table: 'بيرسم جدول',
+    draw_diagram: 'بيرسم diagram',
+    show_code: 'بيكتب كود',
+    show_equation: 'بيكتب معادلة',
+    draw_sketch: 'بيرسم',
+    show_source_page: `بيفتح ${a.file_name || ''} ص ${a.page || ''}`,
+    highlight: 'بيشاور على حاجة على السبورة',
+    quiz_question: 'بيسألك سؤال',
+    clear_board: 'بيمسح السبورة',
+    search_material: `بيدوّر في ملفاتك: ${a.query || ''}`,
   };
   return map[fc.name] || fc.name;
 }

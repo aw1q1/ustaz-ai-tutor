@@ -49,20 +49,36 @@ export async function katex() {
 }
 
 export async function hljs() {
-  loadCss(CDN + '@highlightjs/cdn-assets@11.10.0/styles/github.min.css');
   return loadScript(CDN + '@highlightjs/cdn-assets@11.10.0/highlight.min.js', 'hljs');
 }
 
 export async function mermaid() {
   if (!cache.mermaid) {
-    cache.mermaid = import(CDN + 'mermaid@11/dist/mermaid.esm.min.mjs').then((m) => {
+    cache.mermaid = import(CDN + 'mermaid@11.4.1/dist/mermaid.esm.min.mjs').then((m) => {
       const mm = m.default;
       mm.initialize({
         startOnLoad: false,
         securityLevel: 'strict',
-        theme: 'neutral',
+        theme: 'base',
         look: 'handDrawn',
-        fontFamily: 'Kalam, "IBM Plex Sans Arabic", sans-serif',
+        fontFamily: 'Kalam, "Aref Ruqaa", cursive',
+        themeVariables: {
+          darkMode: true,
+          fontSize: '18px',
+          background: '#123F35',
+          mainBkg: '#174A3F',
+          primaryColor: '#174A3F',
+          primaryTextColor: '#F4F1E6',
+          primaryBorderColor: '#F7D560',
+          secondaryColor: '#1B5548',
+          tertiaryColor: '#174A3F',
+          lineColor: '#F4F1E6',
+          textColor: '#F4F1E6',
+          classText: '#F4F1E6',
+          edgeLabelBackground: '#123F35',
+          noteBkgColor: '#F7D560',
+          noteTextColor: '#17231F',
+        },
         flowchart: { htmlLabels: true, curve: 'basis' },
       });
       return mm;
@@ -70,6 +86,3 @@ export async function mermaid() {
   }
   return cache.mermaid;
 }
-
-export const KATEX_CSS = CDN + 'katex@0.16.11/dist/katex.min.css';
-export const HLJS_CSS = CDN + '@highlightjs/cdn-assets@11.10.0/styles/github.min.css';

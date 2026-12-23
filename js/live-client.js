@@ -1,8 +1,14 @@
 // Raw WebSocket client for the Gemini Live API (BidiGenerateContent).
 // Docs: https://ai.google.dev/api/live
 
-const WS_BASE =
-  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
+const WS_BASE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.';
+
+/** Short-lived tokens and API keys are accepted on different methods. */
+export function socketUrl(auth) {
+  return auth.token
+    ? `${WS_BASE}BidiGenerateContentConstrained?access_token=${encodeURIComponent(auth.token)}`
+    : `${WS_BASE}BidiGenerateContent?key=${encodeURIComponent(auth.key)}`;
+}
 
 export class LiveClient extends EventTarget {
   constructor({ debug = false } = {}) {
@@ -17,10 +23,10 @@ export class LiveClient extends EventTarget {
   }
 
   /** Opens the socket, sends setup, resolves when setupComplete arrives. */
-  connect(apiKey, setup) {
+  connect(auth, setup) {
     return new Promise((resolve, reject) => {
       let settled = false;
-      const ws = new WebSocket(`${WS_BASE}?key=${encodeURIComponent(apiKey)}`);
+      const ws = new WebSocket(socketUrl(auth));
       this.ws = ws;
       this.ready = false;
 

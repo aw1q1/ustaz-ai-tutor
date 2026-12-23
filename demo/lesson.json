@@ -1,0 +1,206 @@
+{
+ "title": "SQL JOINs",
+ "recorded": "2026-12-23",
+ "model": "gemini-live-1",
+ "duration": 61.92,
+ "events": [
+  {
+   "t": 0,
+   "type": "say",
+   "text": "أهلاً بك يا بطل!",
+   "en": "Hey there, champ!"
+  },
+  {
+   "t": 0.83,
+   "type": "say",
+   "text": "بص يا سيدي، الـ JOIN وظيفتها نربط البيانات ببعضها من كذا جدول عن طريق عمود مشترك بينهم.",
+   "en": "So, a JOIN ties data together from several tables through a column they share."
+  },
+  {
+   "t": 3.19,
+   "type": "board",
+   "name": "board_title",
+   "args": {
+    "text": "SQL JOINs"
+   }
+  },
+  {
+   "t": 3.19,
+   "type": "board",
+   "name": "show_table",
+   "args": {
+    "headers": [
+     "customer_id",
+     "name"
+    ],
+    "rows": [
+     [
+      "1",
+      "Mona"
+     ],
+     [
+      "2",
+      "Karim"
+     ],
+     [
+      "3",
+      "Salma"
+     ]
+    ],
+    "title": "customers"
+   }
+  },
+  {
+   "t": 3.19,
+   "type": "board",
+   "name": "show_table",
+   "args": {
+    "rows": [
+     [
+      "101",
+      "1",
+      "250"
+     ],
+     [
+      "102",
+      "1",
+      "90"
+     ],
+     [
+      "103",
+      "2",
+      "400"
+     ]
+    ],
+    "title": "orders",
+    "headers": [
+     "order_id",
+     "customer_id",
+     "total"
+    ]
+   }
+  },
+  {
+   "t": 9.51,
+   "type": "student",
+   "text": "طيب إيه الفرق بين INNER JOIN و LEFT JOIN؟",
+   "en": "So what is the difference between INNER JOIN and LEFT JOIN?"
+  },
+  {
+   "t": 11.11,
+   "type": "say",
+   "text": "الـ INNER JOIN بتجيب بس اللي ليهم تطابق في الجدولين، فـ سلمى تقع.",
+   "en": "INNER JOIN brings back only the ones with a match in both tables, so Salma drops out."
+  },
+  {
+   "t": 13.49,
+   "type": "board",
+   "name": "show_table",
+   "args": {
+    "rows": [
+     [
+      "INNER JOIN",
+      "Mona (250), Mona (90), Karim (400)"
+     ],
+     [
+      "LEFT JOIN",
+      "Mona (250), Mona (90), Karim (400), Salma (NULL)"
+     ]
+    ],
+    "headers": [
+     "JOIN Type",
+     "Result Names & Totals"
+    ],
+    "title": "INNER JOIN vs LEFT JOIN"
+   }
+  },
+  {
+   "t": 15.93,
+   "type": "say",
+   "text": "لكن الـ LEFT JOIN تجيب كل العملاء، ولو مفيش طلبات تحط مكانها NULL.",
+   "en": "But LEFT JOIN brings every customer, and puts NULL where there are no orders."
+  },
+  {
+   "t": 22.57,
+   "type": "student",
+   "text": "مش فاهم، ارسمهالي",
+   "en": "I don’t get it. Draw it for me."
+  },
+  {
+   "t": 24.17,
+   "type": "say",
+   "text": "ولا يهمك يا سيدي! تخيلها زي كشف الحضور: دايرة للعملاء ودايرة للطلبات.",
+   "en": "No problem! Picture an attendance sheet: one circle for customers, one for orders."
+  },
+  {
+   "t": 28.11,
+   "type": "board",
+   "name": "draw_sketch",
+   "args": {
+    "caption": "Venn diagram showing LEFT JOIN covering all Customers including Salma outside the intersection with Orders.",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 400\" stroke-width=\"3\" font-family=\"sans-serif\">\n  <!-- Customers Circle (Left) -->\n  <circle cx=\"220\" cy=\"200\" r=\"130\" fill=\"none\" stroke=\"#9BD6F5\" stroke-dasharray=\"8 4\"/>\n  <text x=\"220\" y=\"100\" fill=\"#F4F1E6\" text-anchor=\"middle\" font-size=\"22\">Customers</text>\n  \n  <!-- Salma inside Customers, outside intersection -->\n  <text x=\"140\" y=\"220\" fill=\"#F7D560\" font-size=\"20\">Salma</text>\n  \n  <!-- Orders Circle (Right) -->\n  <circle cx=\"420\" cy=\"200\" r=\"130\" fill=\"none\" stroke=\"#FF9B85\"/>\n  <text x=\"420\" y=\"100\" fill=\"#F4F1E6\" text-anchor=\"middle\" font-size=\"22\">Orders</text>\n  \n  <!-- Intersection (Mona & Karim) -->\n  <text x=\"320\" y=\"200\" fill=\"#A9E5B4\" text-anchor=\"middle\" font-size=\"22\">Mona, Karim</text>\n  \n  <!-- Labels -->\n  <text x=\"320\" y=\"360\" fill=\"#9BD6F5\" text-anchor=\"middle\" font-size=\"18\">LEFT JOIN includes all of Customers</text>\n</svg>"
+   }
+  },
+  {
+   "t": 30.11,
+   "type": "say",
+   "text": "الـ INNER JOIN هي التقاطع اللي في النص، اللي اشتروا بس.",
+   "en": "INNER JOIN is the overlap in the middle, only the people who bought."
+  },
+  {
+   "t": 34.11,
+   "type": "say",
+   "text": "الـ LEFT JOIN تاخد دايرة العملاء كلها، بما فيهم سلمى اللي بره التقاطع.",
+   "en": "LEFT JOIN takes the whole customers circle, including Salma, who is outside the overlap."
+  },
+  {
+   "t": 40.83,
+   "type": "student",
+   "text": "تمام، اسألني سؤال",
+   "en": "OK, ask me a question."
+  },
+  {
+   "t": 42.43,
+   "type": "say",
+   "text": "عيني ليك! لو عايز أطلع العملاء اللي معندهمش أي طلبات، نختار أنهي query؟",
+   "en": "With pleasure! To find the customers who have no orders, which query do we pick?"
+  },
+  {
+   "t": 44.87,
+   "type": "board",
+   "name": "quiz_question",
+   "args": {
+    "question": "إزاي نطلع العملاء اللي معندهمش أي طلبات من الـ Database؟",
+    "explanation": "عشان نجيب كل العملاء حتى اللي ملهومش طلبات بنستخدم LEFT JOIN، ولما بنفلتر بالـ WHERE على order_id IS NULL بنطلع اللي ملهوش طلبات بس.",
+    "options": [
+     "INNER JOIN مع شرط إن order_id يساوي NULL",
+     "LEFT JOIN مع شرط إن order_id يكون NULL",
+     "RIGHT JOIN مع شرط إن total يساوي NULL"
+    ],
+    "correct_index": 1
+   }
+  },
+  {
+   "t": 47.19,
+   "type": "say",
+   "text": "ركّز واختار الإجابة الصح.",
+   "en": "Think, and choose the right answer."
+  },
+  {
+   "t": 52.05,
+   "type": "answer"
+  },
+  {
+   "t": 53.25,
+   "type": "say",
+   "text": "عاش يا بطل! إجابة ممتازة، عشان الـ LEFT JOIN بتجيب كل العملاء،",
+   "en": "Well done! Great answer, because LEFT JOIN brings every customer,"
+  },
+  {
+   "t": 57.08,
+   "type": "say",
+   "text": "ولما بنفلتر بـ NULL بنطلّع اللي معندهمش طلبات بس.",
+   "en": "and filtering on NULL leaves only the ones with no orders."
+  }
+ ]
+}

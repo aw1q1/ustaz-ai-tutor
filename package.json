@@ -1,0 +1,15 @@
+{
+  "name": "ustaz-ai-tutor",
+  "version": "1.0.0",
+  "description": "A tutor that speaks Egyptian Arabic, teaches from your own course files and draws on a chalkboard while it talks.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Aly Ahmed Eisawy (https://eisawy.me)",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.mjs",
+    "record": "node tools/record-lesson.mjs"
+  }
+}

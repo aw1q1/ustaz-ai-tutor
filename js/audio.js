@@ -100,8 +100,9 @@ export class Speaker {
     if (this.ctx.state === 'suspended') await this.ctx.resume();
   }
 
+  /** Queues a chunk and returns its length in seconds. */
   play(b64) {
-    if (!this.node) return;
+    if (!this.node) return 0;
     const bytes = base64ToBytes(b64);
     const n = bytes.byteLength >> 1;
     const view = new DataView(bytes.buffer, bytes.byteOffset, n * 2);
@@ -109,6 +110,7 @@ export class Speaker {
     for (let i = 0; i < n; i++) f[i] = view.getInt16(i * 2, true) / 32768;
     this.pushed += n;
     this.node.port.postMessage({ type: 'push', samples: f }, [f.buffer]);
+    return n / 24000;
   }
 
   /** Seconds of audio queued but not yet heard. */

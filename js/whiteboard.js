@@ -1,21 +1,28 @@
-// The whiteboard: the tutor writes, draws and highlights here through function calls.
+// The board: the tutor writes, draws and highlights here through function calls.
 import * as libs from './libs.js';
+import { chalkify, drawStrokes } from './chalk.js';
+import { fixRows, sameTitle } from './guards.js';
 
-const RTL_RE = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
-const LTR_RE = /[A-Za-z\u00C0-\u024F]/;
+const RTL_RE = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/g;
+const LTR_RE = /[A-Za-z\u00C0-\u024F]/g;
 
+/**
+ * Direction by weight, not by first letter: "LEFT JOIN مع شرط إن order_id يكون NULL"
+ * is an Arabic sentence that happens to open with an English term.
+ */
 export function detectDir(text = '') {
-  for (const ch of String(text)) {
-    if (RTL_RE.test(ch)) return 'rtl';
-    if (LTR_RE.test(ch)) return 'ltr';
-  }
-  return 'auto';
+  const s = String(text);
+  const rtl = (s.match(RTL_RE) || []).length;
+  const ltr = (s.match(LTR_RE) || []).length;
+  if (!rtl && !ltr) return 'auto';
+  return rtl >= (rtl + ltr) * 0.25 ? 'rtl' : 'ltr';
 }
 
 function esc(s = '') {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
+const STYLES = ['normal', 'key', 'note', 'warning', 'example'];
 const COLORS = ['blue', 'red', 'green', 'purple', 'orange', 'black'];
 
 export class Whiteboard {
@@ -85,15 +92,28 @@ export class Whiteboard {
     el.appendChild(tag);
     this.page.appendChild(el);
     requestAnimationFrame(() => el.classList.add('wb-in'));
-    if (scroll) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+    if (scroll) setTimeout(() => this.reveal(el), 60);
     this.changed();
     return id;
+  }
+
+  /** Scrolls only the board, and keeps the new item clear of the caption. */
+  reveal(el) {
+    const view = this.root;
+    const box = el.getBoundingClientRect();
+    const frame = view.getBoundingClientRect();
+    const room = 110;
+    if (box.bottom > frame.bottom - room || box.top < frame.top) {
+      const top = view.scrollTop + box.top - frame.top - Math.max(20, (frame.height - room - box.height) / 2);
+      view.scrollTo({ top, behavior: 'smooth' });
+    }
   }
 
   async md(text) {
     const [marked, purify] = await Promise.all([libs.marked(), libs.DOMPurify()]);
     const html = marked.parse(String(text || ''), { breaks: true, gfm: true });
-    return purify.sanitize(html);
+    // No images or inline styles: board text comes from a model that read the student's files.
+    return purify.sanitize(html, { FORBID_TAGS: ['img', 'style', 'form', 'input', 'video', 'audio'], FORBID_ATTR: ['style'] });
   }
 
   async decorateMd(container) {
@@ -119,6 +139,14 @@ export class Whiteboard {
   }
 
   title({ text, subtitle }) {
+    const last = this.page.lastElementChild;
+    if (last?.classList.contains('wb-title') && sameTitle(last.querySelector('h2')?.textContent, text)) {
+      if (subtitle && !last.querySelector('.wb-sub')) {
+        last.querySelector('h2').insertAdjacentHTML('afterend', `<div class="wb-sub" dir="${detectDir(subtitle)}">${esc(subtitle)}</div>`);
+        this.changed();
+      }
+      return { ok: true, item_id: last.dataset.id };
+    }
     const el = document.createElement('div');
     el.className = 'wb-title';
     el.innerHTML = `<h2 dir="${detectDir(text)}">${esc(text)}</h2>${
@@ -129,7 +157,7 @@ export class Whiteboard {
 
   async text({ text, style = 'normal', color }) {
     const el = document.createElement('div');
-    el.className = `wb-text wb-style-${style}` + (COLORS.includes(color) ? ` ink-${color}` : '');
+    el.className = `wb-text wb-style-${STYLES.includes(style) ? style : 'normal'}` + (COLORS.includes(color) ? ` ink-${color}` : '');
     el.innerHTML = await this.md(text);
     el.setAttribute('dir', detectDir(text));
     await this.decorateMd(el);
@@ -138,7 +166,7 @@ export class Whiteboard {
 
   term({ term_en, meaning_ar, example }) {
     const el = document.createElement('div');
-    el.className = 'wb-term';
+    el.className = 'wb-term wb-small';
     el.innerHTML = `
       <div class="wb-term-en" dir="ltr">${esc(term_en)}</div>
       <div class="wb-term-ar" dir="${detectDir(meaning_ar)}">${esc(meaning_ar || '')}</div>
@@ -174,7 +202,10 @@ export class Whiteboard {
 
   async table({ title, headers = [], rows = [] }) {
     const el = document.createElement('div');
-    el.className = 'wb-table';
+    rows = fixRows(rows, headers.length);
+    el.className = 'wb-table' + (headers.length <= 3 ? ' wb-small' : '');
+    // Column order follows the language of the headers.
+    el.setAttribute('dir', detectDir(headers.join(' ')) === 'rtl' ? 'rtl' : 'ltr');
     const cell = async (c) => (await this.md(String(c ?? ''))).replace(/^<p>|<\/p>\s*$/g, '');
     let html = title ? `<h3 dir="${detectDir(title)}">${esc(title)}</h3>` : '';
     html += '<div class="wb-table-wrap"><table><thead><tr>';
@@ -218,7 +249,9 @@ export class Whiteboard {
           '. Fix the syntax (simpler labels, quote labels with spaces/symbols) and call draw_diagram again.',
       };
     }
-    return { ok: true, item_id: this.add(el) };
+    const id = this.add(el);
+    drawStrokes(box.querySelector('svg'));
+    return { ok: true, item_id: id };
   }
 
   async code({ language = '', code = '', caption }) {
@@ -268,8 +301,11 @@ export class Whiteboard {
     }
     svgEl?.removeAttribute('width');
     svgEl?.removeAttribute('height');
+    if (svgEl) chalkify(svgEl);
     if (caption) el.insertAdjacentHTML('beforeend', `<div class="wb-caption" dir="${detectDir(caption)}">${esc(caption)}</div>`);
-    return { ok: true, item_id: this.add(el) };
+    const id = this.add(el);
+    if (svgEl) drawStrokes(svgEl);
+    return { ok: true, item_id: id };
   }
 
   async sourcePage({ file_name, page }) {
@@ -305,7 +341,7 @@ export class Whiteboard {
       n.textContent = note;
       el.appendChild(n);
     }
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    this.reveal(el);
     this.changed();
     return { ok: true };
   }
@@ -313,15 +349,15 @@ export class Whiteboard {
   quiz({ question, options = [], correct_index, explanation }) {
     const el = document.createElement('div');
     el.className = 'wb-quiz';
-    el.innerHTML = `<div class="wb-quiz-q" dir="${detectDir(question)}">❓ ${esc(question)}</div>`;
+    el.innerHTML = `<div class="wb-quiz-q" dir="${detectDir(question)}">${esc(question)}</div>`;
     const list = document.createElement('div');
     list.className = 'wb-quiz-opts';
     const letters = 'ABCDEFG';
-    options.forEach((opt, i) => {
+    options.slice(0, letters.length).forEach((opt, i) => {
       const b = document.createElement('button');
       b.className = 'wb-quiz-opt';
-      b.setAttribute('dir', detectDir(opt));
-      b.innerHTML = `<b>${letters[i]}</b> ${esc(opt)}`;
+      b.setAttribute('dir', detectDir(question));
+      b.innerHTML = `<b>${letters[i]}</b><span dir="${detectDir(opt)}">${esc(opt)}</span>`;
       b.onclick = () => {
         if (el.dataset.answered) return;
         el.dataset.answered = '1';
@@ -332,12 +368,19 @@ export class Whiteboard {
           el.insertAdjacentHTML('beforeend', `<div class="wb-quiz-exp" dir="${detectDir(explanation)}">${esc(explanation)}</div>`);
         }
         this.changed();
+        this.reveal(el);
         this.onQuizAnswer?.({ question, chosen: opt, correct: right, correctAnswer: options[Number(correct_index)] });
       };
       list.appendChild(b);
     });
     el.appendChild(list);
+    this.lastQuiz = list.children[Number(correct_index)];
     return { ok: true, item_id: this.add(el), note: 'Wait for the student to click an answer; you will be told the result.' };
+  }
+
+  /** The recorded lesson presses the right answer itself. */
+  answerLastQuiz() {
+    this.lastQuiz?.click();
   }
 
   // ---------- persistence / context ----------
