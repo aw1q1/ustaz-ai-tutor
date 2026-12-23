@@ -3,3 +3,4 @@ node_modules/
 tools/answer.wav
 tools/takes/
 *.log
+.claude/
